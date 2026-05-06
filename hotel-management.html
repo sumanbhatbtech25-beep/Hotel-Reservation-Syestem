@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Management - Smart Hotel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            background: #f5f6fa;
+            min-height: 100vh;
+        }
+        header {
+            background: linear-gradient(90deg, #e94560 0%, #ff6b6b 100%);
+            padding: 15px 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo span {
+            background: white;
+            color: #e94560;
+            padding: 5px 12px;
+            border-radius: 8px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logout-btn {
+            background: white;
+            color: #e94560;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .tab {
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: linear-gradient(90deg, #e94560 0%, #ff6b6b 100%);
+            color: white;
+        }
+        
+        .content-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .content-card h2 {
+            color: #333;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+        .form-group {
+            margin-bottom: 5px;
+        }
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+        .form-group label {
+            display: block;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+        
+        .btn-submit {
+            padding: 15px 40px;
+            background: linear-gradient(90deg, #e94560 0%, #ff6b6b 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+        }
+        
+        .hotel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        .hotel-card {
+            border: 2px solid #eee;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s;
+        }
+        .hotel-card:hover {
+            border-color: #e94560;
+            transform: translateY(-5px);
+        }
+        .hotel-card h3 {
+            color: #333;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        .hotel-card p {
+            color: #666;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        .hotel-card .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .hotel-card .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #e94560;
+            color: white;
+        }
+        .btn-secondary {
+            background: #f5f6fa;
+            color: #333;
+        }
+        .hotel-card .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #888;
+        }
+        .empty-state h3 {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><span>H</span> Hotel Management</div>
+        <div class="header-right">
+            <div class="user-info">
+                <span>Welcome, <strong id="userName">Host</strong></span>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('hotels')">My Hotels</button>
+            <button class="tab" onclick="showTab('add')">Add Hotel</button>
+            <button class="tab" onclick="showTab('rooms')">Manage Rooms</button>
+        </div>
+        
+        <div class="content-card" id="hotelsTab">
+            <h2>📋 My Hotels</h2>
+            <div class="hotel-grid" id="hotelList"></div>
+        </div>
+        
+        <div class="content-card hidden" id="addTab">
+            <h2>➕ Add New Hotel</h2>
+            <form id="hotelForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Hotel Name</label>
+                        <input type="text" id="hotelName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="hotelLocation" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" id="hotelAddress">
+                    </div>
+                    <div class="form-group">
+                        <label>Image URL</label>
+                        <input type="url" id="hotelImage" placeholder="https://...">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Description</label>
+                        <textarea id="hotelDescription" rows="3"></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Add Hotel</button>
+            </form>
+        </div>
+        
+        <div class="content-card hidden" id="roomsTab">
+            <h2>🏠 Manage Rooms</h2>
+            <div class="form-group">
+                <label>Select Hotel</label>
+                <select id="hotelSelect" onchange="loadRooms()">
+                    <option value="">Select a hotel</option>
+                </select>
+            </div>
+            <div class="hotel-grid" id="roomList"></div>
+            <div class="content-card" style="margin-top: 30px;">
+                <h3>➕ Add Room</h3>
+                <form id="roomForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Room Number</label>
+                            <input type="text" id="roomNumber" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Room Type</label>
+                            <select id="roomType" required>
+                                <option value="Standard">Standard</option>
+                                <option value="Deluxe">Deluxe</option>
+                                <option value="Suite">Suite</option>
+                                <option value="Premium">Premium</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Capacity (Guests)</label>
+                            <input type="number" id="roomCapacity" min="1" max="10" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Price per Night (₹)</label>
+                            <input type="number" id="roomPrice" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Amenities</label>
+                            <input type="text" id="roomAmenities" placeholder="WiFi, AC, TV, Mini Bar...">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">Add Room</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/api';
+        let selectedHotelId = null;
+        
+        function checkAuth() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!user.role || user.role !== 'host') {
+                window.location.href = 'auth.html';
+                return;
+            }
+            document.getElementById('userName').textContent = user.name || 'Host';
+        }
+        
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            if (event && event.target) event.target.classList.add('active');
+            
+            document.getElementById('hotelsTab').classList.add('hidden');
+            document.getElementById('addTab').classList.add('hidden');
+            document.getElementById('roomsTab').classList.add('hidden');
+            document.getElementById(tab + 'Tab').classList.remove('hidden');
+            
+            if (tab === 'hotels') loadHotels();
+            if (tab === 'rooms') loadHotelsForSelect();
+        }
+        
+        async function loadHotels() {
+            displayHotels(getDemoHotels());
+        }
+        
+        function getDemoHotels() {
+            return JSON.parse(localStorage.getItem('demo_hotels') || '[]');
+        }
+        
+        function displayHotels(hotels) {
+            const list = document.getElementById('hotelList');
+            if (hotels.length === 0) {
+                list.innerHTML = '<div class="empty-state"><h3>No hotels yet</h3><p>Add your first hotel to get started</p></div>';
+                return;
+            }
+            list.innerHTML = hotels.map(hotel => `
+                <div class="hotel-card">
+                    <h3>${hotel.name}</h3>
+                    <p>📍 ${hotel.location}</p>
+                    <p>🏠 ${hotel.address || 'N/A'}</p>
+                    <p>${hotel.description || ''}</p>
+                    <span class="status active">Active</span>
+                    <div class="actions">
+                        <button class="btn btn-secondary" onclick="viewHotel(${hotel.id})">View</button>
+                        <button class="btn btn-primary" onclick="selectHotel(${hotel.id})">Manage Rooms</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        document.getElementById('hotelForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const hotel = {
+                id: Date.now(),
+                name: document.getElementById('hotelName').value,
+                location: document.getElementById('hotelLocation').value,
+                address: document.getElementById('hotelAddress').value,
+                image_url: document.getElementById('hotelImage').value,
+                description: document.getElementById('hotelDescription').value,
+                host_id: 1
+            };
+            
+            let hotels = getDemoHotels();
+            hotels.push(hotel);
+            localStorage.setItem('demo_hotels', JSON.stringify(hotels));
+            alert('Hotel added!');
+            
+            this.reset();
+            loadHotels();
+            document.getElementById('addTab').classList.add('hidden');
+            document.getElementById('hotelsTab').classList.remove('hidden');
+        });
+        
+        function loadHotelsForSelect() {
+            let hotels = getDemoHotels();
+            if (hotels.length === 0) {
+                hotels = [{ id: 1, name: 'Grand Palace Hotel' }];
+            }
+            const select = document.getElementById('hotelSelect');
+            select.innerHTML = '<option value="">Select a hotel</option>' + 
+                hotels.map(h => `<option value="${h.id}">${h.name}</option>`).join('');
+        }
+        
+        function loadRooms() {
+            selectedHotelId = document.getElementById('hotelSelect').value;
+            const demoRooms = JSON.parse(localStorage.getItem('demo_rooms') || '[]');
+            const rooms = demoRooms.filter(r => r.hotel_id == selectedHotelId);
+            displayRooms(rooms);
+        }
+        
+        function displayRooms(rooms) {
+            const list = document.getElementById('roomList');
+            list.innerHTML = rooms.length === 0 ? '<p>No rooms added yet.</p>' : 
+                rooms.map(room => `
+                    <div class="hotel-card">
+                        <h3>Room ${room.room_number}</h3>
+                        <p>Type: ${room.room_type}</p>
+                        <p>Capacity: ${room.capacity} guests</p>
+                        <p>Price: ₹${room.price_per_night}/night</p>
+                        <p>Amenities: ${room.amenities || 'N/A'}</p>
+                        <span class="status ${room.is_available ? 'active' : ''}">${room.is_available ? 'Available' : 'Booked'}</span>
+                    </div>
+                `).join('');
+        }
+        
+        document.getElementById('roomForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!selectedHotelId) {
+                alert('Please select a hotel first!');
+                return;
+            }
+            
+            const room = {
+                hotel_id: selectedHotelId,
+                room_number: document.getElementById('roomNumber').value,
+                room_type: document.getElementById('roomType').value,
+                capacity: document.getElementById('roomCapacity').value,
+                price_per_night: document.getElementById('roomPrice').value,
+                amenities: document.getElementById('roomAmenities').value,
+                is_available: true
+            };
+            
+            let rooms = JSON.parse(localStorage.getItem('demo_rooms') || '[]');
+            room.id = Date.now();
+            rooms.push(room);
+            localStorage.setItem('demo_rooms', JSON.stringify(rooms));
+            
+            alert('Room added successfully!');
+this.reset();
+            loadHotels();
+            loadHotelsForSelect();
+            
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector('.tab:first-child').classList.add('active');
+            
+            document.getElementById('addTab').classList.add('hidden');
+            document.getElementById('roomsTab').classList.add('hidden');
+            document.getElementById('hotelsTab').classList.remove('hidden');
+        });
+        
+        function viewHotel(id) {
+            window.location.href = `hotel-details.html?id=${id}`;
+        }
+        
+        function selectHotel(id) {
+            selectedHotelId = id;
+            document.getElementById('hotelSelect').value = id;
+            showTab('rooms');
+        }
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+        
+        checkAuth();
+        loadHotels();
+        loadHotelsForSelect();
+    </script>
+</body>
+</html>

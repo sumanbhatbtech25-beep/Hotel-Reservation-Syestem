@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotels - Smart Hotel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #f5f6fa; min-height: 100vh; }
+        header {
+            background: linear-gradient(90deg, #e94560 0%, #ff6b6b 100%);
+            padding: 15px 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .logo span { background: white; color: #e94560; padding: 5px 12px; border-radius: 8px; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .btn { padding: 10px 25px; border: none; border-radius: 25px; cursor: pointer; font-weight: 600; }
+        .btn-outline { background: transparent; border: 2px solid white; color: white; }
+        .btn-filled { background: white; color: #e94560; }
+        
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .filters { background: white; padding: 25px; border-radius: 15px; margin-bottom: 30px; display: flex; gap: 20px; flex-wrap: wrap; }
+        .filters input, .filters select {
+            padding: 12px 20px; border: 2px solid #ddd; border-radius: 10px; font-size: 1rem;
+        }
+        .filters .btn { background: #e94560; color: white; }
+        
+        .hotel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+        .hotel-card {
+            background: white; border-radius: 20px; overflow: hidden; transition: all 0.3s; cursor: pointer;
+        }
+        .hotel-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(233,69,96,0.2); }
+        .hotel-image {
+            height: 220px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex; align-items: center; justify-content: center; font-size: 5rem; position: relative;
+        }
+        .hotel-image img { width: 100%; height: 100%; object-fit: cover; }
+        .hotel-badge {
+            position: absolute; top: 15px; right: 15px;
+            background: #e94560; color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.85rem;
+        }
+        .hotel-info { padding: 20px; }
+        .hotel-info h3 { color: #333; font-size: 1.3rem; margin-bottom: 8px; }
+        .hotel-info .location { color: #888; font-size: 0.95rem; margin-bottom: 15px; }
+        .hotel-details { display: flex; justify-content: space-between; align-items: center; }
+        .hotel-price { color: #e94560; font-size: 1.4rem; font-weight: 700; }
+        .hotel-price span { font-size: 0.85rem; color: #888; font-weight: 400; }
+        .hotel-rating { background: #fef3cd; color: #856404; padding: 5px 12px; border-radius: 8px; font-weight: 600; }
+        
+        .empty-state { text-align: center; padding: 80px; color: #888; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><span>H</span> Smart Hotel</div>
+        <div class="header-right" id="headerButtons">
+            <button class="btn btn-outline" onclick="window.location.href='auth.html'">Sign In</button>
+            <button class="btn btn-filled" onclick="window.location.href='auth.html'">Sign Up</button>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="filters">
+            <input type="text" id="searchInput" placeholder="Search hotels...">
+            <select id="locationFilter">
+                <option value="">All Locations</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Goa">Goa</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Bangalore">Bangalore</option>
+                <option value="Udaipur">Udaipur</option>
+            </select>
+            <select id="priceFilter">
+                <option value="">Any Price</option>
+                <option value="0-3000">Under ₹3,000</option>
+                <option value="3000-5000">₹3,000 - ₹5,000</option>
+                <option value="5000+">₹5,000+</option>
+            </select>
+            <button class="btn" onclick="filterHotels()">Filter</button>
+        </div>
+        
+        <div class="hotel-grid" id="hotelGrid"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/api';
+        
+        function getHotels() {
+            return [
+                { id: 1, name: 'Grand Palace Hotel', location: 'Mumbai', min_price: 2500, rating: 4.5, total_rooms: 5 },
+                { id: 2, name: 'Seaside Resort', location: 'Goa', min_price: 3500, rating: 4.8, total_rooms: 3 },
+                { id: 3, name: 'Mountain View Inn', location: 'Manali', min_price: 1800, rating: 4.2, total_rooms: 4 },
+                { id: 4, name: 'Urban Comfort', location: 'Delhi', min_price: 2200, rating: 4.0, total_rooms: 6 },
+                { id: 5, name: 'Lake Side Paradise', location: 'Udaipur', min_price: 4500, rating: 4.9, total_rooms: 2 },
+                { id: 6, name: 'City Center Suites', location: 'Bangalore', min_price: 3000, rating: 4.3, total_rooms: 4 },
+                { id: 7, name: 'Beach View Hotel', location: 'Goa', min_price: 4000, rating: 4.6, total_rooms: 4 },
+                { id: 8, name: 'Skyline Hotel', location: 'Mumbai', min_price: 5500, rating: 4.7, total_rooms: 3 }
+            ];
+        }
+        
+        function displayHotels(hotels) {
+            const grid = document.getElementById('hotelGrid');
+            if (hotels.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><h3>No hotels found</h3><p>Try different filters</p></div>';
+                return;
+            }
+            grid.innerHTML = hotels.map(hotel => `
+                <div class="hotel-card" onclick="viewHotel(${hotel.id})">
+                    <div class="hotel-image">
+                        🏨
+                        <span class="hotel-badge">${hotel.total_rooms} rooms</span>
+                    </div>
+                    <div class="hotel-info">
+                        <h3>${hotel.name}</h3>
+                        <div class="location">📍 ${hotel.location}</div>
+                        <div class="hotel-details">
+                            <div class="hotel-price">₹${hotel.min_price} <span>/night</span></div>
+                            <div class="hotel-rating">★ ${hotel.rating}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function filterHotels() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const location = document.getElementById('locationFilter').value;
+            const priceRange = document.getElementById('priceFilter').value;
+            
+            let hotels = getHotels().filter(h => {
+                const matchSearch = h.name.toLowerCase().includes(search) || h.location.toLowerCase().includes(search);
+                const matchLocation = !location || h.location === location;
+                let matchPrice = true;
+                if (priceRange) {
+                    const [min, max] = priceRange.split('-').map(p => parseInt(p) || 99999);
+                    matchPrice = h.min_price >= min && h.min_price <= max;
+                }
+                return matchSearch && matchLocation && matchPrice;
+            });
+            displayHotels(hotels);
+        }
+        
+        function viewHotel(id) {
+            window.location.href = `hotel-details.html?id=${id}`;
+        }
+        
+        function checkLogin() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const container = document.getElementById('headerButtons');
+            if (user.name) {
+                container.innerHTML = '<a href="my-bookings.html" style="color:#e94560;text-decoration:none;margin-right:15px;">My Bookings</a><span style="color:#333;font-weight:600;margin-right:15px;">Welcome, ' + user.name + '</span><button class="btn btn-outline" onclick="logout()">Logout</button>';
+            }
+        }
+        
+        function logout() {
+            localStorage.clear();
+            window.location.reload();
+        }
+        
+        checkLogin();
+        displayHotels(getHotels());
+    </script>
+</body>
+</html>

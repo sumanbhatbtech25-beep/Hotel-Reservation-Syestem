@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Details - Smart Hotel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #f5f6fa; min-height: 100vh; }
+        header {
+            background: linear-gradient(90deg, #e94560 0%, #ff6b6b 100%);
+            padding: 15px 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .logo span { background: white; color: #e94560; padding: 5px 12px; border-radius: 8px; }
+        .header-right a { color: white; text-decoration: none; margin-left: 20px; }
+        
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        
+        .hotel-header {
+            background: white; border-radius: 20px; padding: 30px; margin-bottom: 30px;
+            display: flex; gap: 30px;
+        }
+        .hotel-image {
+            width: 400px; height: 300px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 6rem;
+        }
+        .hotel-image img { width: 100%; height: 100%; object-fit: cover; border-radius: 15px; }
+        .hotel-info { flex: 1; }
+        .hotel-info h1 { color: #333; font-size: 2rem; margin-bottom: 10px; }
+        .hotel-info .location { color: #888; font-size: 1.1rem; margin-bottom: 15px; }
+        .hotel-info .rating { display: inline-block; background: #fef3cd; color: #856404; padding: 8px 16px; border-radius: 8px; font-weight: 600; margin-bottom: 20px; }
+        .hotel-info .description { color: #666; line-height: 1.6; }
+        
+        .rooms-section { background: white; border-radius: 20px; padding: 30px; margin-bottom: 30px; }
+        .rooms-section h2 { color: #333; margin-bottom: 25px; }
+        
+        .booking-form {
+            background: white; border-radius: 20px; padding: 30px; margin-bottom: 30px;
+        }
+        .booking-form h2 { color: #333; margin-bottom: 25px; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .form-group { margin-bottom: 5px; }
+        .form-group label { display: block; color: #555; margin-bottom: 8px; font-weight: 500; }
+        .form-group input, .form-group select { width: 100%; padding: 14px; border: 2px solid #ddd; border-radius: 10px; font-size: 1rem; }
+        .form-group input:focus { outline: none; border-color: #e94560; }
+        
+        .room-card {
+            border: 2px solid #eee; border-radius: 15px; padding: 20px; margin-bottom: 15px;
+            display: flex; align-items: center; justify-content: space-between;
+            transition: all 0.3s; cursor: pointer;
+        }
+        .room-card:hover { border-color: #e94560; }
+        .room-card.selected { border-color: #e94560; background: #fff5f7; }
+        .room-card .room-info h3 { color: #333; font-size: 1.2rem; margin-bottom: 5px; }
+        .room-card .room-info p { color: #888; font-size: 0.95rem; }
+        .room-card .room-price { text-align: right; }
+        .room-card .room-price .price { color: #e94560; font-size: 1.5rem; font-weight: 700; }
+        .room-card .room-price .per { color: #888; font-size: 0.85rem; }
+        
+        .btn-submit {
+            width: 100%; padding: 18px; background: linear-gradient(90deg, #e94560 0%, #ff6b6b 100%);
+            color: white; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 600;
+            cursor: pointer; margin-top: 20px;
+        }
+        
+        .total-price { text-align: right; padding: 20px; background: #f8f9fa; border-radius: 10px; margin-top: 20px; }
+        .total-price .label { color: #666; }
+        .total-price .amount { color: #e94560; font-size: 1.8rem; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><span>H</span> Smart Hotel</div>
+        <div class="header-right">
+            <a href="index.html">Home</a>
+            <a href="hotels.html">Hotels</a>
+            <a href="auth.html">Sign In</a>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="hotel-header">
+            <div class="hotel-image">🏨</div>
+            <div class="hotel-info">
+                <h1 id="hotelName">Hotel Name</h1>
+                <div class="location">📍 <span id="hotelLocation"></span></div>
+                <div class="rating">★ <span id="hotelRating">4.5</span></div>
+                <div class="description" id="hotelDescription">Welcome to our hotel. We offer luxury accommodations with excellent amenities.</div>
+            </div>
+        </div>
+        
+        <div class="rooms-section">
+            <h2>🏠 Select Room</h2>
+            <div id="roomList"></div>
+        </div>
+        
+        <div class="booking-form">
+            <h2>📅 Book Your Stay</h2>
+            <form id="bookingForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Check-in Date</label>
+                        <input type="date" id="checkIn" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Check-out Date</label>
+                        <input type="date" id="checkOut" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Guests</label>
+                        <select id="guests">
+                            <option value="1">1 Guest</option>
+                            <option value="2">2 Guests</option>
+                            <option value="3">3 Guests</option>
+                            <option value="4">4 Guests</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Room Type</label>
+                        <select id="roomType">
+                            <option value="">Select a room</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Continue to Guest Details</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/api';
+        let hotelId = new URLSearchParams(window.location.search).get('id') || 1;
+        let selectedRoom = null;
+        
+        const hotels = [
+            { id: 1, name: 'Grand Palace Hotel', location: 'Mumbai, Marine Drive', description: 'Luxury 5-star hotel with stunning sea views. Features spacious rooms, multi-cuisine restaurant, rooftop pool, and state-of-the-art fitness center.', rating: 4.5 },
+            { id: 2, name: 'Seaside Resort', location: 'Goa, Benaulim Beach', description: 'Beachfront resort with direct beach access. Enjoy swimming pool, spa, water sports, and authentic Goan cuisine.', rating: 4.8 },
+            { id: 3, name: 'Mountain View Inn', location: 'Manali, Mall Road', description: 'Cozy mountain retreat with breathtaking Himalayan views. Perfect for honeymooners and adventure seekers.', rating: 4.2 },
+            { id: 4, name: 'Urban Comfort', location: 'Delhi, Connaught Place', description: 'Modern hotel in the heart of Delhi. Easy access to metro, shopping malls, and business districts.', rating: 4.0 },
+            { id: 5, name: 'Lake Side Paradise', location: 'Udaipur, Lake Pichola', description: 'Heritage hotel overlooking Lake Pichola. Experience royal Rajasthani hospitality with modern amenities.', rating: 4.9 }
+        ];
+        
+        const rooms = [
+            { id: 1, hotel_id: 1, room_number: '101', room_type: 'Standard', capacity: 2, price_per_night: 2500, amenities: 'WiFi, AC, TV', is_available: true },
+            { id: 2, hotel_id: 1, room_number: '102', room_type: 'Standard', capacity: 2, price_per_night: 2500, amenities: 'WiFi, AC, TV', is_available: true },
+            { id: 3, hotel_id: 1, room_number: '201', room_type: 'Deluxe', capacity: 3, price_per_night: 4500, amenities: 'WiFi, AC, TV, Mini Bar', is_available: true },
+            { id: 4, hotel_id: 1, room_number: '301', room_type: 'Suite', capacity: 4, price_per_night: 8000, amenities: 'WiFi, AC, TV, Mini Bar, Balcony', is_available: true },
+            { id: 5, hotel_id: 2, room_number: 'A1', room_type: 'Premium', capacity: 2, price_per_night: 3500, amenities: 'WiFi, Beach View', is_available: true }
+        ];
+        
+        const hotel = hotels.find(h => h.id == hotelId) || hotels[0];
+        const hotelRooms = rooms.filter(r => r.hotel_id == hotelId);
+        
+        document.getElementById('hotelName').textContent = hotel.name;
+        document.getElementById('hotelLocation').textContent = hotel.location;
+        document.getElementById('hotelRating').textContent = hotel.rating;
+        document.getElementById('hotelDescription').textContent = hotel.description;
+        
+        function displayRooms(roomList, selectId) {
+            const container = document.getElementById('roomList');
+            const select = document.getElementById(selectId);
+            
+            if (select) {
+                select.innerHTML = '<option value="">Select a room</option>' +
+                    roomList.map(r => `<option value="${r.id}" data-price="${r.price_per_night}">${r.room_type} - ₹${r.price_per_night}/night</option>`).join('');
+            }
+            
+            if (container) {
+                container.innerHTML = roomList.map(room => `
+                    <div class="room-card" onclick="selectRoom(${room.id})" id="room-${room.id}">
+                        <div class="room-info">
+                            <h3>Room ${room.room_number} - ${room.room_type}</h3>
+                            <p>👤 ${room.capacity} Guests | ${room.amenities}</p>
+                        </div>
+                        <div class="room-price">
+                            <div class="price">₹${room.price_per_night}</div>
+                            <div class="per">per night</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        function selectRoom(roomId) {
+            selectedRoom = rooms.find(r => r.id === roomId);
+            document.querySelectorAll('.room-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById(`room-${roomId}`).classList.add('selected');
+            document.getElementById('roomType').value = roomId;
+        }
+        
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('checkIn').min = today;
+        document.getElementById('checkOut').min = today;
+        
+        document.getElementById('checkIn').addEventListener('change', function() {
+            document.getElementById('checkOut').min = this.value;
+        });
+        
+        displayRooms(hotelRooms, 'roomType');
+        
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!selectedRoom) {
+                alert('Please select a room!');
+                return;
+            }
+            
+            const bookingData = {
+                hotel_id: hotelId,
+                hotel_name: hotel.name,
+                room_id: selectedRoom.id,
+                room_type: selectedRoom.room_type,
+                room_number: selectedRoom.room_number,
+                check_in: document.getElementById('checkIn').value,
+                check_out: document.getElementById('checkOut').value,
+                guests: document.getElementById('guests').value,
+                price_per_night: selectedRoom.price_per_night
+            };
+            
+            localStorage.setItem('bookingData', JSON.stringify(bookingData));
+            window.location.href = 'customer-details.html';
+        });
+    </script>
+</body>
+</html>

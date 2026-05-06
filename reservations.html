@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservations - Smart Hotel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: #f5f5f5;
+        }
+        header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            font-size: 1.5rem;
+        }
+        .logout-btn {
+            background: white;
+            color: #4facfe;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .tabs {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .tab {
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        .form-section, .list-section, .hotels-section {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .form-section h2, .list-section h2, .hotels-section h2 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+        label {
+            display: block;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        .btn-submit {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+        }
+        .hotel-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .hotel-card {
+            border: 2px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        .hotel-card:hover {
+            border-color: #4facfe;
+            transform: translateY(-5px);
+        }
+        .hotel-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .hotel-card p {
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .hotel-card .price {
+            color: #4facfe;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .hotel-card .book-btn {
+            margin-top: 15px;
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .reservation-card {
+            border: 2px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .reservation-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .status.confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Make a Reservation</h1>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </header>
+    
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('book')">Book Now</button>
+            <button class="tab" onclick="showTab('reservations')">My Reservations</button>
+        </div>
+        
+        <div class="hotels-section" id="hotelsSection">
+            <h2>Available Hotels</h2>
+            <div class="hotel-list" id="availableHotels"></div>
+        </div>
+        
+        <div class="form-section hidden" id="bookingFormSection">
+            <h2>Book Reservation</h2>
+            <form id="reservationForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Hotel</label>
+                        <select id="resHotel" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Check-in Date</label>
+                        <input type="date" id="resCheckin" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Check-out Date</label>
+                        <input type="date" id="resCheckout" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Guests</label>
+                        <input type="number" id="resGuests" min="1" value="1" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Special Requests</label>
+                        <textarea id="resRequests" rows="3" placeholder="Any special requests..."></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Confirm Reservation</button>
+                <button type="button" class="btn-submit" onclick="showTab('book')" style="margin-left: 10px; background: #666;">Cancel</button>
+            </form>
+        </div>
+        
+        <div class="list-section hidden" id="reservationsSection">
+            <h2>My Reservations</h2>
+            <div id="reservationList"></div>
+        </div>
+    </div>
+
+    <script>
+        let selectedHotelId = null;
+        
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            showTabContent(tab);
+        }
+        
+        function showTabContent(tab) {
+                document.getElementById('hotelsSection').classList.remove('hidden');
+                document.getElementById('bookingFormSection').classList.add('hidden');
+                document.getElementById('reservationsSection').classList.add('hidden');
+                displayHotels();
+            } else if(tab === 'reservations') {
+                document.getElementById('hotelsSection').classList.add('hidden');
+                document.getElementById('bookingFormSection').classList.add('hidden');
+                document.getElementById('reservationsSection').classList.remove('hidden');
+                displayReservations();
+            }
+        }
+        
+        function displayHotels() {
+            const hotels = JSON.parse(localStorage.getItem('hotels') || '[]');
+            const list = document.getElementById('availableHotels');
+            const select = document.getElementById('resHotel');
+            
+            select.innerHTML = hotels.map(h => `<option value="${h.id}">${h.name} - $${h.price}/night</option>`).join('');
+            
+            list.innerHTML = hotels.map(hotel => `
+                <div class="hotel-card">
+                    <h3>${hotel.name}</h3>
+                    <p><strong>Location:</strong> ${hotel.location}</p>
+                    <p><strong>Rooms Available:</strong> ${hotel.rooms}</p>
+                    <p><strong>Amenities:</strong> ${hotel.amenities || 'N/A'}</p>
+                    <p class="price">$${hotel.price} / night</p>
+                    <button class="book-btn" onclick="bookHotel(${hotel.id})">Book Now</button>
+                </div>
+            `).join('') || '<p>No hotels available.</p>';
+        }
+        
+        function bookHotel(hotelId) {
+            selectedHotelId = hotelId;
+            document.getElementById('resHotel').value = hotelId;
+            document.getElementById('hotelsSection').classList.add('hidden');
+            document.getElementById('bookingFormSection').classList.remove('hidden');
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('resCheckin').min = today;
+            document.getElementById('resCheckout').min = today;
+        }
+        
+        document.getElementById('reservationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const hotels = JSON.parse(localStorage.getItem('hotels') || '[]');
+            const hotel = hotels.find(h => h.id == selectedHotelId);
+            
+            const checkin = new Date(document.getElementById('resCheckin').value);
+            const checkout = new Date(document.getElementById('resCheckout').value);
+            const nights = Math.ceil((checkout - checkin) / (1000 * 60 * 60 * 24));
+            const totalPrice = nights * hotel.price;
+            
+            const reservation = {
+                id: Date.now(),
+                hotelId: hotel.id,
+                hotelName: hotel.name,
+                hotelPrice: hotel.price,
+                checkin: document.getElementById('resCheckin').value,
+                checkout: document.getElementById('resCheckout').value,
+                guests: document.getElementById('resGuests').value,
+                requests: document.getElementById('resRequests').value,
+                totalPrice: totalPrice,
+                nights: nights,
+                status: 'Confirmed',
+                user: sessionStorage.getItem('userUsername')
+            };
+            
+            let reservations = JSON.parse(localStorage.getItem('reservations') || '[]');
+            reservations.push(reservation);
+            localStorage.setItem('reservations', JSON.stringify(reservations));
+            
+            alert(`Reservation confirmed! Total: $${totalPrice} (${nights} nights)`);
+            showTab('reservations');
+            event.target.closest('.tab').classList.add('active');
+        });
+        
+        function displayReservations() {
+            const reservations = JSON.parse(localStorage.getItem('reservations') || '[]');
+            const user = sessionStorage.getItem('userUsername');
+            const userReservations = reservations.filter(r => r.user === user);
+            
+            const list = document.getElementById('reservationList');
+            list.innerHTML = userReservations.map(res => `
+                <div class="reservation-card">
+                    <h3>${res.hotelName}</h3>
+                    <p><strong>Check-in:</strong> ${res.checkin}</p>
+                    <p><strong>Check-out:</strong> ${res.checkout}</p>
+                    <p><strong>Guests:</strong> ${res.guests}</p>
+                    <p><strong>Nights:</strong> ${res.nights}</p>
+                    <p><strong>Total:</strong> $${res.totalPrice}</p>
+                    <span class="status confirmed">${res.status}</span>
+                </div>
+            `).join('') || '<p>No reservations yet.</p>';
+        }
+        
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        }
+        
+        displayHotels();
+    </script>
+</body>
+</html>

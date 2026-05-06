@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - Smart Hotel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #f5f6fa; min-height: 100vh; }
+        header {
+            background: linear-gradient(90deg, #e94560 0%, #ff6b6b 100%);
+            padding: 15px 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .logo span { background: white; color: #e94560; padding: 5px 12px; border-radius: 8px; }
+        .header-right a { color: white; text-decoration: none; margin-left: 20px; }
+        
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        
+        .tabs { display: flex; gap: 15px; margin-bottom: 30px; }
+        .tab {
+            padding: 15px 30px; background: white; border: none; border-radius: 12px;
+            cursor: pointer; font-weight: 600; color: #666; transition: all 0.3s;
+        }
+        .tab.active { background: linear-gradient(90deg, #e94560 0%, #ff6b6b 100%); color: white; }
+        
+        .booking-card {
+            background: white; border-radius: 15px; padding: 25px; margin-bottom: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .booking-info h3 { color: #333; font-size: 1.3rem; margin-bottom: 10px; }
+        .booking-info p { color: #666; margin-bottom: 5px; }
+        .booking-info .dates { color: #888; font-size: 0.95rem; margin-top: 10px; }
+        
+        .booking-status { text-align: right; }
+        .booking-status .conf-code { color: #e94560; font-weight: 700; font-size: 1.1rem; }
+        .booking-status .amount { color: #333; font-size: 1.4rem; font-weight: 700; margin-top: 10px; }
+        
+        .status-badge {
+            display: inline-block; padding: 5px 15px; border-radius: 20px;
+            font-size: 0.85rem; font-weight: 600; margin-top: 10px;
+        }
+        .status-badge.confirmed { background: #d4edda; color: #155724; }
+        .status-badge.completed { background: #e2e3e5; color: #383d41; }
+        .status-badge.cancelled { background: #f8d7da; color: #721c24; }
+        
+        .empty-state { text-align: center; padding: 60px; color: #888; }
+        .empty-state h3 { color: #333; margin-bottom: 15px; }
+        .empty-state .btn {
+            display: inline-block; margin-top: 20px; padding: 15px 30px;
+            background: linear-gradient(90deg, #e94560 0%, #ff6b6b 100%);
+            color: white; border-radius: 10px; text-decoration: none; font-weight: 600;
+        }
+        
+        .booking-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .booking-grid .booking-card { flex-direction: column; text-align: left; align-items: flex-start; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><span>H</span> Smart Hotel</div>
+        <div class="header-right">
+            <a href="index.html">Home</a>
+            <a href="hotels.html">Hotels</a>
+            <a href="#" id="userName">My Account</a>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('upcoming')">Upcoming</button>
+            <button class="tab" onclick="showTab('past')">Past</button>
+        </div>
+        
+        <div id="bookingsContent"></div>
+    </div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (user.name) {
+            document.getElementById('userName').textContent = user.name;
+        }
+        
+        function getBookings() {
+            return JSON.parse(localStorage.getItem('demo_reservations') || '[]');
+        }
+        
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const bookings = getBookings();
+            const today = new Date().toISOString().split('T')[0];
+            
+            let filtered;
+            if (tab === 'upcoming') {
+                filtered = bookings.filter(b => b.check_out >= today);
+            } else {
+                filtered = bookings.filter(b => b.check_out < today);
+            }
+            
+            displayBookings(filtered);
+        }
+        
+        function displayBookings(bookings) {
+            const content = document.getElementById('bookingsContent');
+            
+            if (bookings.length === 0) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No ${document.querySelector('.tab.active').textContent.toLowerCase()} bookings</h3>
+                        <p>Book your first hotel stay today!</p>
+                        <a href="hotels.html" class="btn">Browse Hotels</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            content.innerHTML = `
+                <div class="booking-grid">
+                    ${bookings.map(b => `
+                        <div class="booking-card">
+                            <div class="booking-info">
+                                <h3>${b.hotel_name}</h3>
+                                <p>Room ${b.room_number} - ${b.room_type}</p>
+                                <p>📅 ${b.check_in} to ${b.check_out}</p>
+                                <p>👤 ${b.guests} Guests</p>
+                                <div class="dates">${b.nights} night${b.nights > 1 ? 's' : ''}</div>
+                            </div>
+                            <div class="booking-status">
+                                <div class="conf-code">${b.confirmation_code || 'SHR' + b.id}</div>
+                                <span class="status-badge ${b.status === 'confirmed' ? 'confirmed' : ''}">${b.status || 'Confirmed'}</span>
+                                <div class="amount">₹${b.total.toLocaleString()}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        showTab('upcoming');
+    </script>
+</body>
+</html>
